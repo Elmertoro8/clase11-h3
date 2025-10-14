@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AJAYU - Menú</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --panel-w: clamp(300px, 38vw, 520px);
+      --panel-h: clamp(280px, 48vh, 420px);
+      --panel-r: 28px;
+      --ink: #fff;
+      --stroke: rgba(255,255,255,.12);
+      --item-h: 56px;
+      --gap: 14px;
+    }
+
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{
+      margin:0; overflow:hidden; background:#0b0c0e; color:var(--ink);
+      font-family:"Signika", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Arial;
+    }
+
+    /* Fondo (imagen1) + viñeta */
+    .backdrop{
+      position:fixed; inset:0;
+      background: #000 center/cover no-repeat url("imagen1.jpg");
+      filter: contrast(1.02) saturate(1.02);
+    }
+    .backdrop::after{
+      content:""; position:absolute; inset:0;
+      background:
+        radial-gradient(120% 100% at 0% 100%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.15) 50%, rgba(0,0,0,.6) 100%),
+        linear-gradient(0deg, rgba(0,0,0,.35), rgba(0,0,0,.35));
+      pointer-events:none;
+    }
+
+    /* Personaje a la derecha (en primer plano) */
+    .personaje{
+      position:fixed; right: min(2vw, 24px); bottom: 6%;
+      width: min(36vw, 520px); max-width: 560px;
+      filter: grayscale(.45) sepia(.15) contrast(1.06) brightness(.95);
+      transform: rotate(-2deg);
+      mix-blend-mode: normal; /* si quieres integrarlo más: soft-light */
+      image-rendering: auto;
+      z-index: 3;
+      -webkit-mask-image: radial-gradient(120% 120% at 60% 40%, #000 60%, transparent 100%);
+              mask-image: radial-gradient(120% 120% at 60% 40%, #000 60%, transparent 100%);
+    }
+
+    /* Layout principal */
+    .frame{
+      position:relative; height:100dvh;
+      display:grid; grid-template-columns: 1fr; grid-template-rows: 1fr;
+      padding: clamp(10px, 2.4vw, 24px);
+    }
+
+    /* Logo + sahumador arriba izquierda */
+    .branding{
+      position:absolute; left: clamp(10px, 2.4vw, 24px); top: clamp(10px, 2.4vw, 20px);
+      z-index:4; display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,.55));
+    }
+    .branding img{ height: clamp(64px, 12vh, 140px); object-fit: contain }
+    .branding .fallback{
+      font-family:"Chewy", cursive; font-size: clamp(40px, 8vw, 120px); color:#eaf6ff;
+      letter-spacing:2px; text-shadow: 0 6px 18px rgba(0,0,0,.55);
+    }
+    .sahumador{ height: clamp(36px, 7vh, 90px) }
+
+    /* Panel de menú (imagen2 como textura) */
+    .panel{
+      position:absolute; left: clamp(10px, 2.4vw, 24px); bottom: clamp(12px, 3vw, 28px);
+      width: var(--panel-w); height: var(--panel-h);
+      border-radius: var(--panel-r);
+      overflow:hidden; outline:1px solid var(--stroke);
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      display:flex; align-items:flex-end;
+      z-index: 4;
+    }
+    .panel::before{
+      content:""; position:absolute; inset:0;
+      background: center/cover no-repeat url("imagen2.jpg");
+      filter: saturate(1.15) contrast(1.05);
+      transform: scale(1.02);
+    }
+    .panel::after{
+      content:""; position:absolute; inset:0;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.70) 100%),
+        radial-gradient(120% 80% at 10% 10%, rgba(255,255,255,.06), transparent 60%);
+      pointer-events:none;
+    }
+
+    .menu{
+      position:relative; z-index:1;
+      width:100%;
+      padding: clamp(12px, 3vw, 20px);
+      display:flex; flex-direction:column; gap: var(--gap);
+    }
+
+    .item{
+      --bg: rgba(0,0,0,.28);
+      height: var(--item-h);
+      display:flex; align-items:center; gap: 12px;
+      padding: 10px 14px; border-radius: 14px;
+      background: var(--bg); backdrop-filter: blur(2px);
+      outline: 1px solid rgba(255,255,255,.10);
+      color: #ffffff; text-decoration:none; font-weight: 800;
+      font-size: clamp(20px, 2.6vw, 30px);
+      text-shadow: 0 2px 6px rgba(0,0,0,.55);
+      transition: transform .15s ease, outline-color .15s ease, background .15s ease;
+    }
+    .item:hover{
+      transform: translateX(4px);
+      outline-color: rgba(255,220,200,.6);
+      background: rgba(0,0,0,.36);
+    }
+    .icon{
+      width: clamp(26px, 3vw, 36px); height: clamp(26px, 3vw, 36px);
+      object-fit: contain; flex:0 0 auto;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,.6));
+    }
+
+    /* Banda blanca superior del panel (como referencia) */
+    .panel-top-stripe{
+      position:absolute; left:0; right:0; top:0; height: 10px;
+      background: rgba(255,255,255,.92);
+      mix-blend-mode: screen;
+      opacity:.85;
+    }
+
+    /* Responsive: si se angosta, subimos el panel y reducimos el personaje */
+    @media (max-width: 900px){
+      .personaje{ width: min(56vw, 420px); right: 2%; bottom: 8% }
+      .panel{ width: min(92vw, 520px) }
+    }
+    @media (max-width: 640px){
+      .personaje{ width: 70vw; right: -6%; bottom: 2%; transform: rotate(-1deg) }
+      .panel{ left: 50%; transform: translateX(-50%); width: 92vw }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- Personaje en primer plano -->
+  <img class="personaje" src="personaje.png" alt="Personaje" />
+
+  <main class="frame" aria-label="Pantalla de inicio">
+
+    <!-- Branding -->
+    <div class="branding">
+      <img src="imagen.png" alt="Logo AJAYU" class="logo">
+
+
+      <!-- Sahumador opcional -->
+      <img class="sahumador" src="logo1.jpg" alt="" onerror="this.style.display='none'">
+    </div>
+
+    <!-- Panel de menú -->
+    <section class="panel">
+      <div class="panel-top-stripe" aria-hidden="true"></div>
+      <nav class="menu" aria-label="Menú principal">
+        <a class="item" href="#">
+          <img class="icon" src="logo2.jpg" alt="" onerror="this.style.display='none'">
+          <span>Empezar de Nuevo</span>
+        </a>
+        <a class="item" href="#">
+          <img class="icon" src="logo3.jpg" alt="" onerror="this.style.display='none'">
+          <span>Cargar Juego</span>
+        </a>
+        <a class="item" href="#">
+          <img class="icon" src="icons8-vídeo.gif" alt="" onerror="this.style.display='none'">
+          <span>Opciones</span>
+        </a>
+        <a class="item" href="#">
+          <img class="icon" src="logo3.jpg" alt="" onerror="this.style.display='none'">
+          <span>Trailer</span>
+        </a>
+      </nav>
+    </section>
+  </main>
+
+  <script>
+    // Si no carga logo.png, muestra el fallback de texto “AJAYU”
+    (function(){
+      const logo = document.querySelector('.branding img');
+      const fallback = document.querySelector('.branding .fallback');
+      if (logo && logo.complete && logo.naturalWidth === 0) {
+        logo.style.display = 'none';
+        fallback.style.display = 'block';
+      }
+      logo?.addEventListener('error', ()=>{
+        logo.style.display = 'none';
+        fallback.style.display = 'block';
+      });
+    })();
+  </script>
+</body>
+</html>
